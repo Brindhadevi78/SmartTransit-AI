@@ -1,0 +1,62 @@
+SmartBus AI -- Phase 10 Dataset A Provenance
+=============================================
+Generated : 2026-10-12 12:37
+
+ORIGINAL SOURCE
+---------------
+Dataset  : AC Transit Automatic Passenger Counter Records
+Publisher: Alameda-Contra Costa Transit District (AC Transit)
+HuggingFace: https://huggingface.co/datasets/somemone/ac-transit-apc
+Licence  : CC BY 4.0
+Coverage : Alameda and Contra Costa counties, California (Bay Area)
+Partition: February 2019
+Full partition rows: 3,073,254
+
+SAMPLING
+--------
+A stratified sample of 39,999 records was drawn from the full partition
+in Phase 8 (src/sample_real_data.py) using stratification by route_id,
+hour, and is_weekend. The sample is stored at:
+    data/processed/real/ac_transit_sample_40k.csv
+
+ANONYMIZATION APPLIED IN PHASE 10
+----------------------------------
+- route_id: original integer IDs replaced with R0001..R1244
+  (1244 unique routes). Mapping is consistent: same original ID
+  always maps to the same anonymized ID within this file.
+- stop_id: original integer IDs replaced with S0001..S4344
+  (4344 unique stops). Same consistency guarantee.
+- All other columns are UNCHANGED from the sampled source.
+
+COLUMNS PRESERVED UNCHANGED
+---------------------------
+event_timestamp, service_date, boardings, alightings, passenger_load,
+latitude, longitude, door_lift_flags_possibly, hour, day_of_week,
+is_weekend, time_of_day, quality_flag
+
+FIELDS NOT AVAILABLE IN SOURCE (NOT INVENTED)
+----------------------------------------------
+trip_id       : not present in AC Transit APC dataset
+bus_id        : not present in AC Transit APC dataset
+bus_capacity  : not provided; occupancy % cannot be computed
+stop_sequence : not present in AC Transit APC dataset
+
+KNOWN LIMITATIONS
+-----------------
+- Not every AC Transit bus carries a working APC. Raw boardings
+  undercount actual ridership unevenly by route.
+- passenger_load is a running APC estimate with drift; not an
+  absolute count of passengers on board.
+- ~0.1% of rows in the original dataset have incorrect coordinates
+  (noted in the dataset README). Coordinates are preserved as-is.
+- Anonymization replaces identifiers but does not guarantee
+  complete re-identification protection. Combinations of
+  timestamp, location, and counts may still be linkable.
+- This file is derived from CC BY 4.0 data. Attribution required.
+
+ATTRIBUTION
+-----------
+Source: somemone/ac-transit-apc on HuggingFace
+Licence: Creative Commons Attribution 4.0 International (CC BY 4.0)
+Original data: Alameda-Contra Costa Transit District (AC Transit)
+Derived work: SmartBus AI Phase 10 anonymized benchmark

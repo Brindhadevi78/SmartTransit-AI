@@ -1,0 +1,5 @@
+threshold_used,High_threshold_pct,Model,Accuracy,Macro_Precision,Macro_Recall,Macro_F1,Weighted_F1,n_test_rows,split_cutoff_date
+phase8_70pct,70,DummyClassifier_most_frequent,0.6775,N/A,N/A,0.2692,0.5472,10560,2024-03-13
+phase8_70pct,70,HistGBC_ModelC,0.6735,0.2755,0.332,0.2702,0.5468,10560,2024-03-13
+v3_native_75pct,75,DummyClassifier_most_frequent,0.6775,N/A,N/A,0.2692,0.5472,10560,2024-03-13
+v3_native_75pct,75,HistGBC_ModelC,0.6735,0.2755,0.3319,0.2701,0.5468,10560,2024-03-13

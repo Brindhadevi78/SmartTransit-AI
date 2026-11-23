@@ -1,0 +1,52 @@
+SmartBus AI - Phase 3 Model Evaluation Summary
+=======================================================
+
+IMPORTANT DISCLAIMER
+----------------------------------------
+All metrics below are measured on SYNTHETIC data.
+They confirm the pipeline runs correctly and that
+models learn patterns in the synthetic dataset.
+They do NOT represent real-world predictive validity
+for any bus network.
+
+SPLIT STRATEGY
+----------------------------------------
+Trip-grouped chronological holdout (80/20 by trip count)
+Train rows : 424
+Test rows  : 76
+
+REGRESSION RESULTS (target: occupancy_pct)
+----------------------------------------
+                    Model    MAE   RMSE     R2
+           DummyRegressor 22.995 26.523 -0.016
+         LinearRegression 23.061 26.991 -0.052
+    DecisionTreeRegressor 27.271 34.120 -0.681
+    RandomForestRegressor 23.596 28.144 -0.144
+GradientBoostingRegressor 26.221 30.980 -0.386
+Best model (lowest RMSE): LinearRegression
+
+CLASSIFICATION RESULTS (target: crowd_level)
+----------------------------------------
+Crowd thresholds: Low<40% | Medium 40-70% | High>=70%
+(Prototype thresholds - edit src/config.py to change)
+                     Model  Accuracy  Macro_Precision  Macro_Recall  Macro_F1
+           DummyClassifier     0.303            0.101         0.333     0.155
+    DecisionTreeClassifier     0.316            0.314         0.318     0.316
+    RandomForestClassifier     0.329            0.319         0.339     0.318
+GradientBoostingClassifier     0.316            0.315         0.325     0.310
+Best model (highest macro F1): RandomForestClassifier
+
+ANOMALY DETECTION
+----------------------------------------
+Isolation Forest flagged 25/500 records
+as statistically anomalous (contamination=0.05).
+These are algorithmic flags, NOT confirmed errors.
+
+LEAKAGE PREVENTION NOTES
+----------------------------------------
+Regression: load, occupancy_pct, passengers_on,
+  passengers_off, passenger_change, crowd_level
+  excluded from input features.
+Classification: load, occupancy_pct excluded
+  (they directly encode the crowd_level label).
+Encoders/scalers fitted on training split only.

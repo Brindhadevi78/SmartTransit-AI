@@ -1,0 +1,3 @@
+Model,Accuracy,Macro_F1,Weighted_F1,n_test,cutoff,threshold
+DummyClassifier_freq,0.6775,0.2692,0.5472,10560,2024-03-13,High>=75%
+RandomForestClf,0.6931,0.5381,0.7224,10560,2024-03-13,High>=75%

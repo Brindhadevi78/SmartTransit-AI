@@ -1,0 +1,121 @@
+    SmartBus AI -- Phase 10 v3 Generation Report
+    =============================================
+    Generated  : 2026-10-12 12:50
+    Random seed: 42
+    Script     : src/generate_phase10_v3.py
+
+    OUTPUT FILE
+    -----------
+    data/processed/local_v3/coimbatore_longdistance_v3.csv
+
+    DATASET SUMMARY
+    ---------------
+    Rows        : 52,800
+    Columns     : 21
+    Corridors   : 5
+    Buses       : 20
+    Trips       : 8,000
+    Date range  : 2024-01-01 to 2024-03-30
+    Sim days    : 90
+    Capacity    : 50 passengers per bus
+    Buses/corridor: 4
+
+    STOPS PER CORRIDOR
+    ------------------
+    LD-1: 7 stops  (2 verified terminals, 5 simulated)
+    LD-2: 6 stops  (2 verified terminals, 4 simulated)
+    LD-3: 8 stops  (3 verified terminals, 5 simulated)
+    LD-4: 5 stops  (2 verified terminals, 3 simulated)
+    LD-5: 7 stops  (4 verified terminals, 3 simulated)
+
+    PASSENGER FLOW STATISTICS
+    -------------------------
+    Boardings   : min=0  max=30  mean=7.704
+    Alightings  : min=0  max=32  mean=7.192
+    Load after  : min=0  max=50  mean=15.884
+    Occ pct     : min=0.0%  max=100.0%  mean=31.8%
+    Unserved demand (total passengers turned away): 310
+    Trips with any unserved demand: 60
+
+    OCCUPANCY PERCENTILES
+    ---------------------
+    p10: 6.0%
+    p25: 16.0%
+    p50: 30.0%
+    p75: 44.0%
+    p90: 60.0%
+    p95: 68.0%
+    p99: 86.0%
+
+    DEMAND LEVEL DISTRIBUTION (overall)
+    ------------------------------------
+    Low    : 35,362  (67.0%)
+    Medium : 15,898  (30.1%)
+    High   : 1,540  (2.9%)
+    Thresholds: Low<40% | Medium 40-75% | High>=75%
+
+    DEMAND LEVEL BY CORRIDOR
+    ------------------------
+    LD-1: Low=60.9%  Medium=36.9%  High=2.1%  mean_occ=33.9%  max_occ=100.0%
+    LD-2: Low=81.5%  Medium=18.3%  High=0.2%  mean_occ=25.2%  max_occ=94.0%
+    LD-3: Low=46.2%  Medium=44.9%  High=8.9%  mean_occ=42.1%  max_occ=100.0%
+    LD-4: Low=92.0%  Medium=8.0%  High=0.0%  mean_occ=20.4%  max_occ=72.0%
+    LD-5: Low=66.4%  Medium=32.3%  High=1.3%  mean_occ=31.5%  max_occ=100.0%
+
+    COMPARISON WITH PHASE 10 v2
+    ---------------------------
+    v2: Low=52,785 (100.0%)  Medium=15 (0.0%)  High=0 (0.0%)
+    v3: Low=35,362 (67.0%)  Medium=15,898 (30.1%)  High=1,540 (2.9%)
+    board_scale  : v2=0.18  ->  v3=1.00
+    alight_scale : v2=0.15  ->  v3=0.80
+
+    CALIBRATION NOTE
+    ----------------
+    The distribution above is the natural result of the Poisson demand
+    model at board_scale=1.00. It is not forced to match any target.
+    These parameters are SIMULATED estimates, not calibrated against
+    real Coimbatore ridership surveys.
+
+    NULLS AND DUPLICATES
+    --------------------
+    Nulls      : 0
+    Duplicates : 0
+
+    VALIDATION RESULTS
+    ------------------
+    All checks passed.
+
+    FIELD DESCRIPTIONS
+    ------------------
+    corridor_id     : synthetic corridor ID (LD-1 to LD-5)          [simulated]
+    route_name      : human-readable corridor name                   [simulated]
+    bus_id          : simulated bus identifier                       [simulated]
+    trip_id         : unique trip per bus per day                    [simulated]
+    stop_id         : stop identifier within corridor                [simulated]
+    stop_name       : terminals=real locality; intermediates=[sim]   [mixed]
+    stop_sequence   : stop order within trip                         [simulated]
+    service_date    : simulation date                                [simulated]
+    hour            : hour of day at stop event                      [derived]
+    day_of_week     : 0=Monday ... 6=Sunday                         [derived]
+    is_weekend      : 1 if Saturday or Sunday                        [derived]
+    time_of_day     : Morning/Afternoon/Evening/Night                [derived]
+    load_before     : passengers on bus before stop event            [derived]
+    alightings      : passengers leaving at this stop                [simulated]
+    boardings       : passengers boarding at this stop               [simulated]
+    load_after      : passengers on bus after stop event             [derived]
+    unserved_demand : passengers who could not board (capacity full) [derived]
+    bus_capacity    : maximum passenger capacity = 50             [configured]
+    occupancy_pct   : load_after / bus_capacity * 100                [derived]
+    demand_level    : Low/Medium/High from occupancy_pct             [derived]
+    data_source     : always synthetic_prototype_coimbatore_v3       [label]
+
+    KNOWN ASSUMPTIONS AND LIMITATIONS
+    ----------------------------------
+    - All passenger counts, schedules, and frequencies are SIMULATED.
+    - Terminal names are real Coimbatore localities; their use does not
+      imply verified route numbers, schedules, or service frequencies.
+    - Intermediate stops marked [sim] are entirely invented.
+    - No coordinates are assigned to any stop.
+    - Demand multipliers are prototype estimates, not calibrated against
+      real Coimbatore ridership surveys.
+    - This dataset does not represent actual Coimbatore bus ridership.

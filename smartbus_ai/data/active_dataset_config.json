@@ -1,0 +1,13 @@
+{
+  "dataset_id": "coimbatore",
+  "dataset_name": "Coimbatore Prototype Dataset",
+  "dataset_type": "Coimbatore Prototype",
+  "file_path": "data/processed/local_v3/coimbatore_longdistance_v3.csv",
+  "provenance": "Coimbatore Prototype Dataset — Synthetic/Simulated Data",
+  "status": "ACTIVE & VERIFIED",
+  "last_activated": "2026-11-23 18:50:00",
+  "bus_capacity": 50,
+  "models_key": "coimbatore",
+  "original_filename": "coimbatore_longdistance_v3.csv",
+  "version_id": "coimbatore_longdistance_v3.csv"
+}

@@ -1,0 +1,4 @@
+check,count,pct,action
+outside_bay_area_bbox,1,0.0,flagged (not removed -- may be legitimate)
+null_stop_id,22819,0.742,retained (stop_id used for grouping only)
+exact_duplicates,2313,0.075,removed (keep first)

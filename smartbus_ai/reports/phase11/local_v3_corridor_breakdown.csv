@@ -1,0 +1,11 @@
+corridor_id,target,n_rows,MAE,RMSE
+LD-1,boardings,2240,5.3785,6.9068
+LD-2,boardings,1920,4.3793,5.7398
+LD-3,boardings,2560,6.3748,7.9555
+LD-4,boardings,1600,4.0409,5.3795
+LD-5,boardings,2240,4.9064,6.3614
+LD-1,occupancy_pct,2240,21.1837,25.203
+LD-2,occupancy_pct,1920,15.8073,18.754
+LD-3,occupancy_pct,2560,27.7417,32.9318
+LD-4,occupancy_pct,1600,13.7299,16.4729
+LD-5,occupancy_pct,2240,19.8629,23.4911

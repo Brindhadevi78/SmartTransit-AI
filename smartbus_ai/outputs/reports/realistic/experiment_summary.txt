@@ -1,0 +1,61 @@
+SmartBus AI - Phase 5 Realistic Experiment Summary
+=======================================================
+
+DISCLAIMER
+----------------------------------------
+All metrics are from a SYNTHETIC dataset with configurable
+simulated patterns. They do NOT represent real-world bus
+performance for any network.
+
+DATASET
+----------------------------------------
+Source: data/raw/synthetic_bus_realistic.csv
+Patterns: rush-hour multipliers, route demand, weekend
+  reduction, stop-level busy multipliers (all configurable
+  in src/generate_realistic_data.py).
+
+SPLIT STRATEGY
+----------------------------------------
+Chronological trip-grouped holdout (80/20 by trip count).
+All rows of a trip stay together to prevent leakage.
+Train rows : 3,094
+Test rows  : 775
+
+KEY FEATURES
+----------------------------------------
+lag_occ_after    : occupancy when bus arrives at stop N
+                   (= occ_after from stop N-1, known before
+                    boarding/alighting at stop N begins)
+lag_passengers_on/off: previous stop boarding/alighting
+lag_occ_change   : occupancy change at previous stop
+stop_sequence, stop_progress, n_stops_in_trip
+hour, day_of_week, is_weekend, time_of_day, route_id
+
+EXPERIMENT A - REGRESSION (target: occ_after_pct)
+----------------------------------------
+                    Model    MAE   RMSE     R2
+           DummyRegressor 17.868 21.008 -0.010
+         LinearRegression  4.621  6.203  0.912
+    RandomForestRegressor  3.217  4.376  0.956
+GradientBoostingRegressor  3.118  4.222  0.959
+Best (lowest RMSE): GradientBoostingRegressor
+
+EXPERIMENT B - CLASSIFICATION (target: crowd_level_after)
+----------------------------------------
+Thresholds: Low<40% | Medium 40-70% | High>=70%
+                     Model  Accuracy  Macro_Precision  Macro_Recall  Macro_F1
+           DummyClassifier     0.369            0.123         0.333     0.180
+    DecisionTreeClassifier     0.880            0.883         0.869     0.875
+    RandomForestClassifier     0.903            0.918         0.892     0.903
+GradientBoostingClassifier     0.903            0.907         0.898     0.902
+Best (highest macro F1): RandomForestClassifier
+
+LEAKAGE PREVENTION
+----------------------------------------
+Excluded from all inputs:
+  occ_after, occ_after_pct (regression target)
+  passengers_on/off at stop N (unknown before stop is served)
+  crowd_level_after (derived from occ_after_pct)
+Lag features computed within each trip only.
+First stop of each trip dropped (no lag available).
+Encoders fitted on training split only.

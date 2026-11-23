@@ -1,0 +1,5 @@
+Model,Accuracy,Macro_Precision,Macro_Recall,Macro_F1
+DummyClassifier,0.369,0.123,0.333,0.18
+DecisionTreeClassifier,0.88,0.883,0.869,0.875
+RandomForestClassifier,0.903,0.918,0.892,0.903
+GradientBoostingClassifier,0.903,0.907,0.898,0.902

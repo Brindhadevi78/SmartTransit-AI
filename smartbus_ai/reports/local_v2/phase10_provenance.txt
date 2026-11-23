@@ -1,0 +1,66 @@
+SmartBus AI -- Phase 10 Dataset B Provenance
+=============================================
+Generated : 2026-10-12 12:37
+
+DATASET IDENTITY
+----------------
+Name    : Coimbatore Long-Distance Corridor Synthetic Prototype
+Version : Phase 10 (v2)
+Type    : Fully synthetic simulation
+Purpose : Academic ML prototype demonstration
+
+CORRIDORS
+---------
+Five candidate long-distance corridors:
+LD-1: Gandhipuram - Karamadai         (7 stops)
+LD-2: Gandhipuram - Thondamuthur      (6 stops)
+LD-3: Gandhipuram - Valayar           (8 stops)
+LD-4: Ukkadam - Somanur               (5 stops)
+LD-5: Railway Station - Kinathukadavu (7 stops)
+
+Terminal names are real Coimbatore localities.
+Intermediate stops are labelled [sim] and are entirely invented.
+No official route numbers, verified schedules, or real frequencies
+are claimed for any corridor.
+
+SIMULATION PARAMETERS
+---------------------
+Simulation days   : 90 (starting 2024-01-01)
+Buses per corridor: 4 (20 total)
+Bus capacity      : 50 passengers
+Random seed       : 42
+Weekday trips     : 5 per bus per day at hours [6, 9, 12, 16, 19]
+Weekend trips     : 3 per bus per day at hours [8, 12, 17]
+
+WHAT IS VERIFIED
+----------------
+- Terminal locality names exist in Coimbatore district.
+- Gandhipuram Bus Stand and Ukkadam Bus Stand are major real terminals.
+- Coimbatore Railway Station is a real landmark.
+- Karamadai, Thondamuthur, Valayar/Walayar, Somanur, and
+  Kinathukadavu are real localities in Coimbatore district.
+
+WHAT IS SIMULATED
+-----------------
+- All intermediate stop names (marked [sim]).
+- All stop sequences and stop counts.
+- All departure times and trip frequencies.
+- All passenger boarding, alighting, and load counts.
+- All demand multipliers and base demand values.
+- No GPS coordinates are assigned to any stop.
+
+PASSENGER FLOW RULES ENFORCED
+------------------------------
+load_after = load_before - alightings + boardings
+alightings <= load_before
+boardings  <= CAPACITY - (load_before - alightings)
+load_after in [0, 50] at all times
+unserved_demand = max(0, raw_demand - boardings)
+occupancy_pct   = load_after / 50 * 100
+demand_level: Low < 40% | Medium 40-75% | High >= 75%
+
+DISCLAIMER
+----------
+This dataset does not represent actual Coimbatore bus ridership.
+It is an academic prototype for demonstrating ML pipeline techniques.
+Do not use for transport planning, policy, or operational decisions.

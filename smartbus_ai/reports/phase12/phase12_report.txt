@@ -1,0 +1,139 @@
+SmartBus AI -- Phase 12 Training & Evaluation Report
+=================================================================
+Generated : 2026-10-12 16:00
+Script    : src/train_phase12_models.py
+
+SCOPE
+----------------------------------------
+Phase 12 trains new models on the two Phase 10 datasets using
+schema-native features. All Phase 1-11 assets are preserved.
+No existing models, datasets, app.py, or config.py modified.
+
+KEY IMPROVEMENTS OVER PHASE 8/11
+----------------------------------------
+local_v3:
+  1. OrdinalEncoder fitted on actual corridor_id (LD-1..LD-5)
+     and stop_id (LD-1-S01..) values -- no unknown=-1 problem.
+  2. Demand threshold aligned to v3 native (High >= 75%).
+  3. High class support: 1,540 rows (vs 6 in Phase 8 training).
+  4. Balanced sample weights applied to HistGBC classifier.
+  5. Capacity=50 consistent throughout -- no distributional shift.
+real_v2:
+  1. OrdinalEncoder fitted on anonymized IDs (R0001-R1244,
+     S0001-S4344) -- categorical signal now available to models.
+  2. latitude and longitude added as numeric features.
+  3. Both RandomForest and HistGBR compared against baseline.
+
+=================================================================
+EXPERIMENT A: Coimbatore local_v3  [SYNTHETIC DATA]
+=================================================================
+
+DISCLAIMER: All metrics are from SYNTHETIC data. They do NOT
+establish real-world predictive validity for any bus network.
+
+Dataset : data/processed/local_v3/coimbatore_longdistance_v3.csv
+Split   : trip-grouped chronological | cutoff=2024-03-13
+Test rows: 10,560
+Features: ['stop_sequence', 'hour', 'day_of_week', 'is_weekend', 'corridor_id', 'stop_id', 'time_of_day']
+Demand threshold: High >= 75%  (v3 native)
+
+  boardings
+    Baseline (mean) : MAE=3.928  RMSE=4.831
+    Best model      : HistGBR
+    Phase 12        : MAE=2.155  RMSE=2.799  R2=0.664
+    Phase 11 ref    : MAE=5.136  RMSE=6.665  R2=-0.903
+    MAE  change vs Phase 11: +2.981  (improved)
+    RMSE change vs Phase 11: +3.866  (improved)
+
+  occupancy_pct
+    Baseline (mean) : MAE=16.140  RMSE=19.885
+    Best model      : HistGBR
+    Phase 12        : MAE=9.895  RMSE=12.844  R2=0.582
+    Phase 11 ref    : MAE=20.387  RMSE=24.895  R2=-0.570
+    MAE  change vs Phase 11: +10.492  (improved)
+    RMSE change vs Phase 11: +12.051  (improved)
+
+  demand_level classification
+    Threshold       : High >= 75%  (v3 native)
+    Baseline (freq) : Acc=0.677  MacroF1=0.269
+    Best model      : RandomForestClf
+    Phase 12        : Acc=0.693  MacroF1=0.538  WeightedF1=0.722
+    Phase 11 ref    : Acc=0.6735  MacroF1=0.2702  (High>=70%)
+    MacroF1 change vs Phase 11: +0.268  (improved)
+
+  Per-class metrics (best classifier):
+    Low     : P=0.9019  R=0.7594  F1=0.8246  support=7154
+    Medium  : P=0.5247  R=0.5363  F1=0.5305  support=3123
+    High    : P=0.157  R=0.7456  F1=0.2594  support=283
+
+=================================================================
+EXPERIMENT B: AC Transit real_v2  [REAL DATA, CC BY 4.0]
+=================================================================
+
+Dataset : data/processed/real_v2/ac_transit_benchmark_anonymized.csv
+Split   : chronological by service_date | cutoff=2019-02-23
+Test rows: 8,236
+Features: ['hour', 'day_of_week', 'is_weekend', 'passenger_load', 'latitude', 'longitude', 'route_id', 'stop_id', 'time_of_day']
+
+  boardings
+    Baseline (mean) : MAE=0.916  RMSE=2.145
+    Best model      : HistGBR
+    Phase 12        : MAE=0.757  RMSE=1.917  R2=0.201
+    Phase 11 ref    : MAE=0.898  RMSE=2.103  R2=0.039
+    MAE  change vs Phase 11: +0.141  (improved)
+    RMSE change vs Phase 11: +0.186  (improved)
+
+  alightings
+    Baseline (mean) : MAE=0.879  RMSE=1.814
+    Best model      : HistGBR
+    Phase 12        : MAE=0.735  RMSE=1.594  R2=0.228
+    Phase 11 ref    : MAE=1.217  RMSE=1.952  R2=-0.158
+    MAE  change vs Phase 11: +0.482  (improved)
+    RMSE change vs Phase 11: +0.358  (improved)
+
+=================================================================
+LIMITATIONS
+=================================================================
+
+local_v3:
+  1. All metrics are from SYNTHETIC data only.
+  2. Demand classifier improvement is partly due to more High-class
+     training examples (v3 has 1,540 vs Phase 8's 6).
+  3. Trip-grouped split prevents leakage but test trips may share
+     corridor/stop patterns with training trips.
+
+real_v2:
+  1. APC partial fleet coverage: raw counts undercount ridership.
+  2. passenger_load is an APC running counter with drift.
+  3. No bus capacity: occupancy % and crowd level not evaluated.
+  4. Sparse (route, stop, hour) cells limit R2 ceiling.
+  5. 28 service days (Feb 2019) is a narrow temporal window.
+
+=================================================================
+OUTPUT FILES
+=================================================================
+  reports/phase12/local_v3_boardings_reg.csv
+  reports/phase12/local_v3_boardings_reg.png
+  reports/phase12/local_v3_demand_clf.csv
+  reports/phase12/local_v3_demand_confusion_matrix.png
+  reports/phase12/local_v3_demand_per_class.csv
+  reports/phase12/local_v3_occupancy_pct_reg.csv
+  reports/phase12/local_v3_occupancy_pct_reg.png
+  reports/phase12/real_v2_alightings_reg.csv
+  reports/phase12/real_v2_alightings_reg.png
+  reports/phase12/real_v2_alightings_residuals.csv
+  reports/phase12/real_v2_boardings_reg.csv
+  reports/phase12/real_v2_boardings_reg.png
+  reports/phase12/real_v2_boardings_residuals.csv
+
+MODELS SAVED
+----------------------------------------
+  models/phase12/local_v3/boardings_model.joblib
+  models/phase12/local_v3/demand_level_model.joblib
+  models/phase12/local_v3/occupancy_pct_model.joblib
+  models/phase12/real_v2/alightings_model.joblib
+  models/phase12/real_v2/boardings_model.joblib
+
+=================================================================
+No existing project assets were modified.
+=================================================================

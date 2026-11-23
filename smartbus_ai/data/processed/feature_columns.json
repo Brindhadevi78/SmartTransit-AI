@@ -1,0 +1,51 @@
+{
+  "feature_set_A": {
+    "description": "Current-state analysis \u2014 crowd level classification",
+    "leakage_risk": "None \u2014 all features describe the current bus state",
+    "features": [
+      "stop_sequence",
+      "stop_progress",
+      "hour",
+      "day_of_week",
+      "is_weekend",
+      "time_of_day",
+      "load",
+      "occupancy_pct",
+      "passenger_change",
+      "passengers_on",
+      "passengers_off"
+    ],
+    "target": "crowd_level",
+    "id_cols": [
+      "trip_id",
+      "route_id",
+      "stop_id",
+      "timestamp",
+      "data_source",
+      "quality_flag"
+    ]
+  },
+  "feature_set_B": {
+    "description": "Future-stop prediction \u2014 regression target is load at next stop",
+    "leakage_risk": "load, occupancy_pct, passengers_on, passengers_off are EXCLUDED because they are only known after the bus reaches the stop.",
+    "features": [
+      "stop_sequence",
+      "stop_progress",
+      "hour",
+      "day_of_week",
+      "is_weekend",
+      "time_of_day",
+      "passenger_change"
+    ],
+    "target": "load",
+    "known_limitation": "Synthetic data lacks ordered trip sequences, so a proper previous-stop lag feature cannot be computed. Phase 3 will use stop_sequence and temporal features as proxies.",
+    "id_cols": [
+      "trip_id",
+      "route_id",
+      "stop_id",
+      "timestamp",
+      "data_source",
+      "quality_flag"
+    ]
+  }
+}

@@ -1,0 +1,23 @@
+SmartBus AI -- Phase 11 Evaluation Summary
+===========================================
+Generated: 2026-10-12 15:21
+
+REAL DATA (AC Transit real_v2, CC BY 4.0)
+------------------------------------------
+boardings  (Model D): MAE=0.898 RMSE=2.103 R2=0.039 (baseline MAE=0.916)
+alightings (Model E): MAE=1.217 RMSE=1.952 R2=-0.158 (baseline MAE=0.879)
+Split: chronological by service_date, cutoff=2019-02-23
+WARNING: All route/stop IDs anonymized -> encoded as unknown=-1.
+
+SYNTHETIC DATA (Coimbatore local_v3) -- NOT real-world performance
+-------------------------------------------------------------------
+boardings    (Model A): MAE=5.136 RMSE=6.665 R2=-0.903 (baseline MAE=3.928)
+occupancy_pct(Model B): MAE=20.386 RMSE=24.895 R2=-0.570 (baseline MAE=16.140)
+demand_level (Model C, High>=70%):
+  Acc=0.6735  MacroF1=0.2702  WeightedF1=0.5468
+demand_level (Model C, High>=75% native v3):
+  Acc=0.6735  MacroF1=0.2701  WeightedF1=0.5468
+Split: trip-grouped chronological, cutoff=2024-03-13
+WARNING: capacity mismatch (train=60, v3=50). High class: 6 training examples.
+
+EXCLUDED: realistic models (lag features not available in Phase 10 datasets).

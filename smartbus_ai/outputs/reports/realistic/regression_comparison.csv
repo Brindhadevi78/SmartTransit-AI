@@ -1,0 +1,5 @@
+Model,MAE,RMSE,R2
+DummyRegressor,17.868,21.008,-0.01
+LinearRegression,4.621,6.203,0.912
+RandomForestRegressor,3.217,4.376,0.956
+GradientBoostingRegressor,3.118,4.222,0.959

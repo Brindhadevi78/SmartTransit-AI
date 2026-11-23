@@ -1,0 +1,5 @@
+cluster,size,mean_stop_sequence,mean_stop_progress,mean_hour,mean_day_of_week,mean_is_weekend,mean_passenger_change,dominant_crowd
+0,114,5.07,0.3,7.8,1.0,0.0,4.23,Low
+1,98,14.74,0.83,8.97,1.0,0.0,2.33,Low
+2,155,14.28,0.82,11.36,0.0,0.0,6.01,Low
+3,133,4.68,0.26,11.66,0.0,0.0,4.27,High

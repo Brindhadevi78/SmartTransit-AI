@@ -1,0 +1,7 @@
+threshold,Model,class,precision,recall,f1,support
+phase8_70pct,HistGBC_ModelC,Low,0.6765,0.9929,0.8047,7154
+phase8_70pct,HistGBC_ModelC,Medium,0.15,0.0031,0.006,2923
+phase8_70pct,HistGBC_ModelC,High,0.0,0.0,0.0,483
+v3_native_75pct,HistGBC_ModelC,Low,0.6765,0.9929,0.8047,7154
+v3_native_75pct,HistGBC_ModelC,Medium,0.15,0.0029,0.0057,3123
+v3_native_75pct,HistGBC_ModelC,High,0.0,0.0,0.0,283

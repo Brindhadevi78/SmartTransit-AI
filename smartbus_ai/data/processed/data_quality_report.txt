@@ -1,0 +1,36 @@
+SmartBus AI — Data Quality Report
+==================================================
+
+Source file   : data/raw/synthetic_bus_sample.csv
+Final row count: 500
+Final columns  : 19
+
+Missing / Imputed Values
+------------------------------
+  missing_total: 0
+
+Duplicate Rows Removed
+------------------------------
+  0
+
+Impossible-Value Flags
+------------------------------
+  negative_passengers_on: 0
+  negative_passengers_off: 0
+  negative_load: 0
+  non_positive_capacity: 0
+  load_exceeds_capacity: 0
+  total_flagged: 0
+
+Crowd-Level Distribution
+------------------------------
+  High      :  163  (32.6%)
+  Low       :  202  (40.4%)
+  Medium    :  135  (27.0%)
+
+Crowd Thresholds (prototype -- not validated on real data)
+----------------------------------------------------------
+  Low    : occupancy_pct < 40%
+  Medium : 40% <= occupancy_pct < 70%
+  High   : occupancy_pct >= 70%
+  (Edit src/config.py to change these values)

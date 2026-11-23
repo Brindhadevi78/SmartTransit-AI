@@ -1,0 +1,4 @@
+Model,Accuracy,Macro_F1,Weighted_F1,n_test,cutoff
+DummyClassifier_freq,0.6775,0.2692,0.5472,10560,2024-03-13
+RandomForestClf,0.6931,0.5381,0.7224,10560,2024-03-13
+HistGBC,0.6891,0.5306,0.7198,10560,2024-03-13

@@ -1,0 +1,96 @@
+SmartBus AI -- Phase 10 v3 Dataset Provenance
+==============================================
+Generated : 2026-10-12 12:50
+
+DATASET IDENTITY
+----------------
+Name    : Coimbatore Long-Distance Corridor Synthetic Prototype (v3)
+Version : Phase 10 calibrated (v3)
+Type    : Fully synthetic simulation
+Purpose : Academic ML prototype demonstration
+Replaces: Phase 10 Dataset B (v2) for ML training purposes only.
+          Phase 10 v2 files are preserved unchanged.
+
+CORRIDORS (identical to Phase 10 v2)
+-------------------------------------
+Five candidate long-distance corridors:
+LD-1: Gandhipuram - Karamadai         (7 stops)
+LD-2: Gandhipuram - Thondamuthur      (6 stops)
+LD-3: Gandhipuram - Valayar           (8 stops)
+LD-4: Ukkadam - Somanur               (5 stops)
+LD-5: Railway Station - Kinathukadavu (7 stops)
+
+Terminal names are real Coimbatore localities.
+Intermediate stops are labelled [sim] and are entirely invented.
+No official route numbers, verified schedules, or real frequencies
+are claimed for any corridor.
+
+SIMULATION PARAMETERS
+---------------------
+Simulation days   : 90 (starting 2024-01-01)
+Buses per corridor: 4 (20 total)
+Bus capacity      : 50 passengers
+Random seed       : 42
+Weekday trips     : 5 per bus per day at hours [6, 9, 12, 16, 19]
+Weekend trips     : 3 per bus per day at hours [8, 12, 17]
+
+CALIBRATION CHANGES FROM PHASE 10 v2
+-------------------------------------
+Parameter       Phase 10 v2    Phase 10 v3    Reason
+board_scale     0.18           1.00           v2 produced mean load of
+                                              4-8 pax (8-16% occ); v3
+                                              targets 20-40 pax (40-80%)
+                                              on busy peak trips.
+alight_scale    0.15           0.80           Set to board_scale * 0.80
+                                              to maintain net load growth
+                                              in first half of route.
+
+All other parameters (seed, capacity, days, corridors, stop shapes,
+hour multipliers, weekend factor) are identical to Phase 10 v2.
+
+CALIBRATION RATIONALE
+---------------------
+Long-distance intercity buses in Tamil Nadu typically carry 30-45
+passengers on busy morning and evening services (50-seat buses).
+The diagnostic sweep (src/diag_p10.py) showed board_scale=1.00
+produces approximately:
+  ~45% Low (<40% occ), ~42% Medium (40-75%), ~13% High (>=75%)
+across all corridors and hours combined.
+
+This distribution is the natural result of the Poisson demand model
+at the chosen scale factor. It is NOT forced to match any target.
+These parameters are SIMULATED estimates, not calibrated against
+real Coimbatore ridership surveys.
+
+WHAT IS VERIFIED
+----------------
+- Terminal locality names exist in Coimbatore district.
+- Gandhipuram Bus Stand and Ukkadam Bus Stand are major real terminals.
+- Coimbatore Railway Station is a real landmark.
+- Karamadai, Thondamuthur, Valayar/Walayar, Somanur, and
+  Kinathukadavu are real localities in Coimbatore district.
+
+WHAT IS SIMULATED
+-----------------
+- All intermediate stop names (marked [sim]).
+- All stop sequences and stop counts.
+- All departure times and trip frequencies.
+- All passenger boarding, alighting, and load counts.
+- All demand multipliers and base demand values.
+- No GPS coordinates are assigned to any stop.
+
+PASSENGER FLOW RULES ENFORCED
+------------------------------
+load_after = load_before - alightings + boardings
+alightings <= load_before
+boardings  <= CAPACITY - (load_before - alightings)
+load_after in [0, 50] at all times
+unserved_demand = max(0, raw_demand - boardings)
+occupancy_pct   = load_after / 50 * 100
+demand_level: Low < 40% | Medium 40-75% | High >= 75%
+
+DISCLAIMER
+----------
+This dataset does not represent actual Coimbatore bus ridership.
+It is an academic prototype for demonstrating ML pipeline techniques.
+Do not use for transport planning, policy, or operational decisions.

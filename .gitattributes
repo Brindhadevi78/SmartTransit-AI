@@ -1,0 +1,2 @@
+*.joblib filter=lfs diff=lfs merge=lfs -text
+smartbus_ai/data/**/*.csv filter=lfs diff=lfs merge=lfs -text

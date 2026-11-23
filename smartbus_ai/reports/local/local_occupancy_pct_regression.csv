@@ -1,0 +1,4 @@
+Model,MAE,RMSE,R2
+DummyRegressor,10.546,13.033,-0.0
+RandomForestRegressor,7.627,9.823,0.432
+HistGradientBoosting,7.497,9.617,0.456

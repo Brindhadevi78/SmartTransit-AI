@@ -1,0 +1,4 @@
+Model,Accuracy,Macro_F1
+DummyClassifier,0.889,0.314
+RandomForestClassifier,0.892,0.418
+HistGradientBoostingClf,0.869,0.419

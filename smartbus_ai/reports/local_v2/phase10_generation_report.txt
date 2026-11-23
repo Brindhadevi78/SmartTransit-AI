@@ -1,0 +1,88 @@
+SmartBus AI -- Phase 10 Generation Report
+==========================================
+Generated : 2026-10-12 12:37
+Random seed: 42
+
+DATASET A -- AC Transit Anonymized Benchmark
+--------------------------------------------
+Source : data/processed/real/ac_transit_sample_40k.csv
+Output : data/processed/real_v2/ac_transit_benchmark_anonymized.csv
+Rows        : 39,999
+Columns     : 16
+Unique routes (anonymized): 1244
+Unique stops  (anonymized): 4344
+Date range  : 2019-02-01 to 2019-02-28
+Boardings   : min=0  max=111  mean=0.591
+Alightings  : min=0  max=58  mean=0.574
+Pass. load  : min=0  max=129  mean=8.238
+Nulls       : 0
+Duplicates  : 0
+Validation  : All checks passed.
+
+DATASET B -- Coimbatore Long-Distance Synthetic Prototype
+----------------------------------------------------------
+Output : data/processed/local_v2/coimbatore_longdistance_synthetic.csv
+Rows        : 52,800
+Columns     : 21
+Corridors   : 5
+Buses       : 20
+Trips       : 8,000
+Date range  : 2024-01-01 to 2024-03-30
+Sim days    : 90
+Capacity    : 50 passengers per bus
+Buses/corridor: 4
+
+Passenger flow:
+Boardings   : min=0  max=10  mean=1.386
+Alightings  : min=0  max=9  mean=1.264
+Load after  : min=0  max=25  mean=4.138
+Occ pct     : min=0.0%  max=50.0%  mean=8.3%
+Unserved demand (total passengers turned away): 0
+Trips with any unserved demand: 0
+
+Demand level distribution:
+Low    : 52,785
+Medium : 15
+High   : 0
+
+Thresholds (Phase 10): Low<40% | Medium 40-75% | High>=75%
+Note: Phase 9 dashboard uses Low<40%, High>=70% from src/config.py
+
+Nulls       : 0
+Duplicates  : 0
+Validation  : All checks passed.
+
+FIELD DESCRIPTIONS -- DATASET B
+--------------------------------
+corridor_id     : synthetic corridor ID (LD-1 to LD-5)          [simulated]
+route_name      : human-readable corridor name                   [simulated]
+bus_id          : simulated bus identifier                       [simulated]
+trip_id         : unique trip per bus per day                    [simulated]
+stop_id         : stop identifier within corridor                [simulated]
+stop_name       : terminals=real locality; intermediates=[sim]   [mixed]
+stop_sequence   : stop order within trip                         [simulated]
+service_date    : simulation date                                [simulated]
+hour            : hour of day at stop event                      [derived]
+day_of_week     : 0=Monday ... 6=Sunday                         [derived]
+is_weekend      : 1 if Saturday or Sunday                        [derived]
+time_of_day     : Morning/Afternoon/Evening/Night                [derived]
+load_before     : passengers on bus before stop event            [derived]
+alightings      : passengers leaving at this stop                [simulated]
+boardings       : passengers boarding at this stop               [simulated]
+load_after      : passengers on bus after stop event             [derived]
+unserved_demand : passengers who could not board (capacity full) [derived]
+bus_capacity    : maximum passenger capacity = 50             [configured]
+occupancy_pct   : load_after / bus_capacity * 100                [derived]
+demand_level    : Low/Medium/High from occupancy_pct             [derived]
+data_source     : always synthetic_prototype_coimbatore_v2       [label]
+
+KNOWN ASSUMPTIONS AND LIMITATIONS
+----------------------------------
+- All passenger counts, schedules, and frequencies are SIMULATED.
+- Terminal names are real Coimbatore localities; their use does not
+  imply verified route numbers, schedules, or service frequencies.
+- Intermediate stops marked [sim] are entirely invented.
+- No coordinates are assigned to Dataset B stops.
+- Demand multipliers are prototype estimates, not calibrated against
+  real Coimbatore ridership surveys.
+- This dataset does not represent actual Coimbatore bus ridership.

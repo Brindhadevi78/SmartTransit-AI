@@ -1,0 +1,220 @@
+SmartBus AI -- Phase 11 Evaluation Report
+=================================================================
+Generated  : 2026-10-12 15:21
+Script     : src/evaluate_phase11.py
+
+SCOPE
+----------------------------------------
+Out-of-sample evaluation of five Phase 8 saved models against
+the two Phase 10 datasets. No model retraining. No dataset
+modification. No changes to app.py or src/config.py.
+
+MODELS EVALUATED
+----------------------------------------
+  A  models/local/best_boardings_model.joblib
+       HistGradientBoostingRegressor | target: boardings
+       Trained on: coimbatore_smartbus_dataset.csv (11,096 rows, cap=60)
+  B  models/local/best_occupancy_pct_model.joblib
+       HistGradientBoostingRegressor | target: occupancy_pct
+       Trained on: same as A
+  C  models/local/best_demand_level_model.joblib
+       HistGradientBoostingClassifier | target: demand_level
+       Trained on: same as A  |  High class: only 6 training examples
+  D  models/real/best_boardings_model.joblib
+       HistGradientBoostingRegressor | target: boardings
+       Trained on: ac_transit_sample_40k.csv (39,999 rows, real data)
+  E  models/real/best_alightings_model.joblib
+       RandomForestRegressor | target: alightings
+       Trained on: same as D
+
+MODELS EXCLUDED
+----------------------------------------
+  models/realistic/best_regression_model.joblib
+  models/realistic/best_classification_model.joblib
+  REASON: These models require lag features (lag_occ_after,
+  lag_passengers_on/off, lag_occ_change, stop_progress,
+  n_stops_in_trip) that do not exist in either Phase 10 dataset.
+  Applying them would require feature re-engineering that would
+  alter the evaluation semantics. Excluded to preserve integrity.
+
+=================================================================
+PART 1 -- AC TRANSIT BENCHMARK (real_v2)
+=================================================================
+
+Dataset : data/processed/real_v2/ac_transit_benchmark_anonymized.csv
+  39,999 rows | 16 cols | service_date: 2019-02-01 to 2019-02-28
+  All quality_flag = 'ok'
+  data_source: ac_transit_apc_feb2019_anonymized_CC_BY_4.0
+
+SCHEMA COMPATIBILITY
+----------------------------------------
+  Model D/E expect: hour, day_of_week, is_weekend, passenger_load,
+                    route_id, stop_id, time_of_day
+  All required columns present in real_v2.
+  CRITICAL: route_id (R0001-R1244) and stop_id (S0001-S4344) are
+  anonymized. The OrdinalEncoder in Models D/E was fitted on original
+  integer-string IDs from Phase 8. All real_v2 categorical IDs are
+  encoded as unknown=-1. Models rely entirely on numeric features
+  (hour, day_of_week, is_weekend, passenger_load) for these rows.
+
+SPLIT STRATEGY
+----------------------------------------
+  Method  : Chronological by service_date (last 20% of dates = test)
+  Cutoff  : 2019-02-23
+  Test rows: 8,236
+  NOTE: No trip_id or stop_sequence in real_v2. Date-based split
+  is the only defensible chronological grouping available.
+
+RESULTS -- boardings
+----------------------------------------
+  Target          : boardings
+  Model           : HistGradientBoostingRegressor (Model D)
+  Test rows       : 8,236
+  Split cutoff    : 2019-02-23
+  Baseline (mean) : MAE=0.916  RMSE=2.145
+  Model           : MAE=0.898  RMSE=2.103  R2=0.039
+  MAE improvement vs baseline: +0.018
+
+RESULTS -- alightings
+----------------------------------------
+  Target          : alightings
+  Model           : RandomForestRegressor (Model E)
+  Test rows       : 8,236
+  Split cutoff    : 2019-02-23
+  Baseline (mean) : MAE=0.879  RMSE=1.814
+  Model           : MAE=1.217  RMSE=1.952  R2=-0.158
+  MAE improvement vs baseline: -0.338
+
+PHASE 8 REFERENCE METRICS (original test set, same models)
+----------------------------------------
+  boardings  (Model D): MAE=0.799  RMSE=1.991  R2=0.138
+  alightings (Model E): MAE=0.789  RMSE=1.654  R2=0.169
+  NOTE: Phase 8 test used original (non-anonymized) IDs, so the
+  OrdinalEncoder had seen those route/stop IDs during training.
+  Phase 11 test uses anonymized IDs (all unknown=-1), so any
+  metric difference reflects both dataset shift AND ID anonymization.
+
+LIMITATIONS (real_v2)
+----------------------------------------
+  1. All route_id and stop_id values unknown to encoder (unknown=-1).
+  2. APC partial fleet coverage: raw counts undercount actual ridership.
+  3. No bus capacity: occupancy % and crowd level cannot be evaluated.
+  4. Sparse (route, stop, hour) cells: low R2 is expected and honest.
+  5. passenger_load is an APC running counter with drift.
+
+=================================================================
+PART 2 -- COIMBATORE SYNTHETIC PROTOTYPE V3 (local_v3)
+=================================================================
+
+Dataset : data/processed/local_v3/coimbatore_longdistance_v3.csv
+  52,800 rows | 21 cols | service_date: 2024-01-01 to 2024-03-30
+  5 corridors | 20 buses | 8,000 trips | capacity=50
+  data_source: synthetic_prototype_coimbatore_v3
+
+DISCLAIMER: All metrics in Part 2 are from SYNTHETIC data.
+They do NOT establish real-world predictive validity for any
+bus network. The v3 dataset was generated with a Poisson demand
+model, not calibrated against real Coimbatore ridership surveys.
+
+SCHEMA COMPATIBILITY
+----------------------------------------
+  Model A/B/C expect: stop_sequence, hour, day_of_week, is_weekend,
+                      route_id, stop_id, time_of_day
+  PROXY: corridor_id (LD-1..LD-5) used as route_id input.
+  All corridor_id and stop_id values unknown to OrdinalEncoder
+  (trained on CBE-1..CBE-10 and CBE-*-S* IDs). Encoded as -1.
+  Numeric features carry all available signal.
+  CAPACITY MISMATCH: Models A/B/C trained on capacity=60 data.
+  v3 uses capacity=50. occupancy_pct values are systematically
+  higher in v3 for the same absolute load. Distributional shift.
+
+SPLIT STRATEGY
+----------------------------------------
+  Method  : Trip-grouped chronological (last 20% of trips = test)
+  Cutoff  : 2024-03-13
+  Test rows: 10,560
+  Trip overlap between train and test: 0  [verified]
+
+RESULTS -- boardings (Model A)
+----------------------------------------
+  Target          : boardings
+  Model           : HistGradientBoostingRegressor (Model A)
+  Test rows       : 10,560
+  Split cutoff    : 2024-03-13
+  Baseline (mean) : MAE=3.928  RMSE=4.831
+  Model           : MAE=5.136  RMSE=6.665  R2=-0.903
+  MAE improvement vs baseline: -1.207
+
+RESULTS -- occupancy_pct (Model B)
+----------------------------------------
+  Target          : occupancy_pct
+  Model           : HistGradientBoostingRegressor (Model B)
+  Test rows       : 10,560
+  Split cutoff    : 2024-03-13
+  Baseline (mean) : MAE=16.140  RMSE=19.885
+  Model           : MAE=20.386  RMSE=24.895  R2=-0.570
+  MAE improvement vs baseline: -4.246
+  CAPACITY MISMATCH: Higher RMSE vs Phase 8 (9.617) is expected
+  due to capacity=50 vs training capacity=60.
+
+PHASE 8 REFERENCE METRICS (original test set, same models)
+----------------------------------------
+  boardings    (Model A): MAE=1.118  RMSE=1.457  R2=0.354
+  occupancy_pct(Model B): MAE=7.497  RMSE=9.617  R2=0.456
+
+RESULTS -- demand_level classification (Model C)
+----------------------------------------
+  TRAINING DATA IMBALANCE:
+    Phase 8 training: Low=10,031 (90.4%)  Medium=1,059 (9.5%)
+                      High=6 (0.05%)  <-- CRITICAL LIMITATION
+
+  TWO THRESHOLD EVALUATIONS:
+  (1) phase8_70pct  : High >= 70%  (matches model training definition)
+  (2) v3_native_75pct: High >= 75%  (native v3 label definition)
+
+  Threshold=phase8_70pct:
+    Accuracy=0.6735  MacroF1=0.2702  WeightedF1=0.5468
+  Threshold=v3_native_75pct:
+    Accuracy=0.6735  MacroF1=0.2701  WeightedF1=0.5468
+
+  Per-class metrics (phase8_70pct threshold, Model C):
+    Low     : P=0.6765  R=0.9929  F1=0.8047  support=7154
+    Medium  : P=0.15  R=0.0031  F1=0.006  support=2923
+    High    : P=0.0  R=0.0  F1=0.0  support=483
+
+  PHASE 8 REFERENCE: Accuracy=0.869  Macro_F1=0.419
+
+=================================================================
+SUMMARY
+=================================================================
+
+Models successfully evaluated : A, B, C (local_v3), D, E (real_v2)
+Models excluded               : realistic/best_regression_model,
+                                realistic/best_classification_model
+                                (incompatible lag feature schema)
+
+Key warnings:
+  1. All route_id/stop_id values unknown to encoders in all 5 models.
+  2. Model C trained with only 6 High-class examples.
+     High-class recall is expected near zero.
+  3. Models A/B/C trained on capacity=60; v3 uses capacity=50.
+     Distributional shift in occupancy_pct is expected.
+  4. All local_v3 metrics are from SYNTHETIC data only.
+  5. real_v2 uses anonymized IDs; Phase 8 used original IDs.
+     Metric differences reflect both dataset shift and ID anonymization.
+
+Output files:
+  reports/phase11/local_v3_boardings_eval.csv
+  reports/phase11/local_v3_corridor_breakdown.csv
+  reports/phase11/local_v3_demand_clf_eval.csv
+  reports/phase11/local_v3_demand_confusion_matrix.png
+  reports/phase11/local_v3_demand_per_class.csv
+  reports/phase11/local_v3_occupancy_pct_eval.csv
+  reports/phase11/real_v2_alightings_eval.csv
+  reports/phase11/real_v2_boardings_eval.csv
+  reports/phase11/real_v2_residuals_alightings.csv
+  reports/phase11/real_v2_residuals_boardings.csv
+
+=================================================================
+No existing project assets were modified.
+=================================================================

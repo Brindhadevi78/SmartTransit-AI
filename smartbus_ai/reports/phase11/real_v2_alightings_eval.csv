@@ -1,0 +1,3 @@
+Model,MAE,RMSE,R2,n_test_rows,split_cutoff_date,MAPE_nonzero_pct
+DummyRegressor_mean,0.8792,1.8144,-0.0002,8236,2019-02-23,N/A
+RandomForestRegressor (Model E),1.2169,1.9522,-0.158,8236,2019-02-23,50.26

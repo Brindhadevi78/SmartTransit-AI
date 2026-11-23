@@ -1,0 +1,154 @@
+======================================================================
+SmartBus AI -- Real Data Profile Report
+======================================================================
+
+DATASET SOURCE
+----------------------------------------
+Name     : AC Transit Automatic Passenger Counter Records, 2019-2026
+HF repo  : https://huggingface.co/datasets/somemone/ac-transit-apc
+Licence  : CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)
+Coverage : Alameda and Contra Costa counties, California (Bay Area)
+Agency   : Alameda-Contra Costa Transit District (AC Transit)
+Partition: year=2019 / month=2 (February 2019)
+Format   : Parquet, 11 columns, 1 file
+
+SCHEMA (actual columns found)
+----------------------------------------
+  route                               object
+  event_timestamp                     datetime64[us]
+  boardings                           int32
+  alightings                          int32
+  passenger_load                      int32
+  service_date                        datetime64[us]
+  latitude                            float64
+  longitude                           float64
+  route_id                            object
+  door_lift_flags_possibly            object
+  stop_id                             object
+  hour                                int32
+  day_of_week                         int32
+  is_weekend                          int64
+  date                                object
+  geo_flag                            object
+  quality_flag                        object
+  time_of_day                         object
+
+NOTE: No trip_id, block_id, or stop_sequence column exists in this
+dataset. Records cannot be reliably grouped into individual trips.
+
+PASSENGER_LOAD DEFINITION (from dataset README)
+----------------------------------------
+'load the bus left with' -- passengers remaining AFTER departure.
+It is a running APC counter estimate and accumulates drift along a
+trip. The README explicitly states it is 'more useful for relative
+load profiles than as an absolute.' No bus capacity is provided.
+Occupancy percentage CANNOT be computed without an external capacity
+assumption, which this pipeline does not make.
+
+COVERAGE
+----------------------------------------
+Total records (after cleaning) : 3,073,254
+Timestamp range : 2019-02-01 04:12:00 to 2019-03-01 03:30:00
+Service dates   : 2019-02-01 to 2019-02-28
+Unique service days : 28
+Unique route_ids    : 1275
+Unique route names  : 154
+Unique stop_ids     : 5206
+
+PASSENGER COUNT STATISTICS
+----------------------------------------
+  boardings:
+    min=0  max=111  mean=0.59  median=0  zeros=2,401,072
+  alightings:
+    min=0  max=90  mean=0.59  median=0  zeros=2,378,867
+  passenger_load:
+    min=0  max=154  mean=8.07  median=6  zeros=276,210
+
+MISSING VALUES
+----------------------------------------
+  route                                 38,902  (1.266%)
+  stop_id                               22,665  (0.737%)
+
+DATA QUALITY ISSUES
+----------------------------------------
+  [outside_bay_area_bbox]
+    count=1  pct=0.0%  action=flagged (not removed -- may be legitimate)
+  [null_stop_id]
+    count=22,819  pct=0.742%  action=retained (stop_id used for grouping only)
+  [exact_duplicates]
+    count=2,313  pct=0.075%  action=removed (keep first)
+
+QUALITY FLAG DISTRIBUTION
+----------------------------------------
+  ok                        3,073,254  (100.00%)
+
+TRIP-LEVEL FEASIBILITY ASSESSMENT
+----------------------------------------
+Trip identifier columns found : []
+
+CONCLUSION: No trip_id, block_id, or stop_sequence column exists.
+Records are individual stop events. Multiple buses serve the same
+route on the same day, so (route_id, service_date) is NOT a trip.
+
+Stop uniqueness check: 1.44% of
+(route_id, service_date, stop_id) combinations appear more than once,
+confirming multiple trips per route per day.
+
+ML TARGET FEASIBILITY
+----------------------------------------
+
+  [FEASIBLE] Boarding-count prediction
+    Target: boardings (int, 0-69 in this partition)
+    Features: route_id, stop_id, hour, day_of_week, is_weekend,
+              time_of_day, passenger_load (as context, not future leakage)
+    Caveat: APC partial fleet coverage -- raw counts undercount actual
+            ridership unevenly across routes. Scale by capture rate
+            before comparing routes.
+
+  [FEASIBLE] Alighting-count prediction
+    Target: alightings (int, 0-55 in this partition)
+    Same features as boarding prediction.
+
+  [FEASIBLE] Passenger-load prediction
+    Target: passenger_load (int, 0-75 in this partition)
+    Features: route_id, stop_id, hour, day_of_week, is_weekend,
+              time_of_day, boardings, alightings (if predicting load
+              at a future stop, these must be lagged -- see below).
+    Caveat: load is a running APC estimate with drift. Not an absolute
+            count. No capacity provided, so occupancy % not computable.
+
+  [NOT FEASIBLE without trip reconstruction]
+  Future-stop occupancy prediction (sequential, lag-based)
+    Requires: trip_id + stop_sequence to order stops within a trip.
+    Neither field exists in this dataset.
+    Workaround attempted: sorting by (route_id, service_date,
+    event_timestamp) mixes multiple concurrent trips on the same route,
+    producing invalid lag features (lag from a different bus).
+    This approach would introduce cross-trip contamination and is
+    NOT implemented here.
+
+  [FEASIBLE with caveats] Stop-level aggregate prediction
+    Aggregate boardings/alightings/load by (route_id, stop_id, hour)
+    across all service days. Predict expected load at a stop given
+    route, stop, and time. No trip sequencing required.
+    This is the recommended ML task for this dataset.
+
+GEOGRAPHIC NOTES
+----------------------------------------
+  Latitude  : 36.94046 to 38.01801
+  Longitude : -122.42286 to -120.36118
+  Outside Bay Area bbox: 1 rows
+  ~0.1% of rows across ~15 stop IDs may have incorrect coordinates
+  (noted in dataset README). Do not derive bounding box from min/max.
+
+PARTIAL FLEET COVERAGE WARNING
+----------------------------------------
+Not every AC Transit bus carries a working APC. The equipped share
+varies by route and month. Raw boardings undercount actual ridership,
+unevenly. The door_lift_flags_possibly low bit separates two subfleets
+with materially different capture rates. Do not compare raw counts
+across routes without applying a per-(route, subfleet) capture rate.
+
+======================================================================
+Generated by src/download_real_data.py
+======================================================================

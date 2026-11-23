@@ -1,0 +1,85 @@
+SmartBus AI -- Phase 12 Independent Evaluation Report
+=================================================================
+Generated : 2026-10-12 16:02
+Script    : src/evaluate_phase12.py
+
+PURPOSE
+----------------------------------------
+Independent verification of Phase 12 model metrics.
+Models loaded read-only. Splits reproduced identically to training.
+Baselines and models evaluated on identical test rows.
+
+=================================================================
+PART 1 -- local_v3  [SYNTHETIC DATA]
+=================================================================
+
+DISCLAIMER: All metrics are from SYNTHETIC data.
+
+  boardings
+    Test rows    : 10,560  |  cutoff: 2024-03-13
+    Baseline     : MAE=3.928  RMSE=4.831
+    Phase 12     : MAE=2.155  RMSE=2.799  R2=0.664
+    Phase 11 ref : MAE=5.136  RMSE=6.665  R2=-0.903
+    MAE  delta   : +2.981  (improved)
+    RMSE delta   : +3.866  (improved)
+
+  occupancy_pct
+    Test rows    : 10,560  |  cutoff: 2024-03-13
+    Baseline     : MAE=16.140  RMSE=19.885
+    Phase 12     : MAE=9.895  RMSE=12.844  R2=0.582
+    Phase 11 ref : MAE=20.387  RMSE=24.895  R2=-0.570
+    MAE  delta   : +10.492  (improved)
+    RMSE delta   : +12.051  (improved)
+
+  demand_level (High >= 75%)
+    Test rows    : 10,560  |  cutoff: 2024-03-13
+    Baseline     : Acc=0.677  MacroF1=0.269
+    Phase 12     : Acc=0.693  MacroF1=0.538  WeightedF1=0.722
+    Phase 11 ref : Acc=0.6735  MacroF1=0.2702  (High>=70%)
+    MacroF1 delta: +0.268  (improved)
+
+  Per-class (best classifier):
+    Low     : P=0.9019  R=0.7594  F1=0.8246  support=7154
+    Medium  : P=0.5247  R=0.5363  F1=0.5305  support=3123
+    High    : P=0.157  R=0.7456  F1=0.2594  support=283
+
+  Phase 11 per-class reference (High>=70%):
+    Low     : P=0.6765  R=0.9929  F1=0.8047  support=7154
+    Medium  : P=0.1500  R=0.0031  F1=0.0060  support=2923
+    High    : P=0.0000  R=0.0000  F1=0.0000  support=483
+
+=================================================================
+PART 2 -- real_v2  [REAL DATA, CC BY 4.0]
+=================================================================
+
+  boardings
+    Test rows    : 8,236  |  cutoff: 2019-02-23
+    Baseline     : MAE=0.916  RMSE=2.145
+    Phase 12     : MAE=0.757  RMSE=1.917  R2=0.201
+    Phase 11 ref : MAE=0.898  RMSE=2.103  R2=0.039
+    MAE  delta   : +0.141  (improved)
+    RMSE delta   : +0.186  (improved)
+
+  alightings
+    Test rows    : 8,236  |  cutoff: 2019-02-23
+    Baseline     : MAE=0.879  RMSE=1.814
+    Phase 12     : MAE=0.735  RMSE=1.594  R2=0.228
+    Phase 11 ref : MAE=1.217  RMSE=1.952  R2=-0.158
+    MAE  delta   : +0.482  (improved)
+    RMSE delta   : +0.358  (improved)
+
+=================================================================
+INTEGRITY CHECKS
+=================================================================
+
+  local_v3 trip overlap between train and test : 0  [VERIFIED]
+  All Phase 1-11 model files present           : [VERIFIED below]
+    [OK] models\local\best_boardings_model.joblib
+    [OK] models\local\best_occupancy_pct_model.joblib
+    [OK] models\local\best_demand_level_model.joblib
+    [OK] models\real\best_boardings_model.joblib
+    [OK] models\real\best_alightings_model.joblib
+
+=================================================================
+No existing project assets were modified.
+=================================================================
